@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library System | Cart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .cart-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+        .cart-items {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .cart-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #ddd;
+        }
+        .cart-item:last-child { border-bottom: none; }
+        .cart-item img { width: 80px; height: 120px; object-fit: cover; border-radius: 4px; margin-right: 1.5rem; }
+        .item-details { flex: 1; }
+        .item-title { font-weight: 600; font-size: 1.1rem; }
+        .item-author { color: #666; font-size: 0.9rem; }
+        .item-price { font-weight: bold; color: var(--accent-color); margin-top: 0.5rem; }
+        .item-actions { display: flex; align-items: center; gap: 1rem; }
+        .quantity-control { display: flex; align-items: center; border: 1px solid #ddd; border-radius: 4px; }
+        .quantity-control button { background: none; border: none; padding: 0.25rem 0.5rem; cursor: pointer; }
+        .quantity-control span { padding: 0 0.5rem; }
+        .order-summary {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 1rem; }
+        .summary-total { font-weight: bold; font-size: 1.2rem; border-top: 1px solid #ddd; padding-top: 1rem; }
+        @media (max-width: 768px) {
+            .cart-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">Library</div>
+        <nav>
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/books.html">Books</a></li>
+                <li><a href="/cart.html" class="active">Cart</a></li>
+                <li id="nav-login"><a href="/login.html">Login</a></li>
+                <li id="nav-profile" class="hidden"><a href="/profile.html" style="display:flex;align-items:center;gap:8px;">
+                    <img id="nav-avatar" src="" class="hidden" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-color);">
+                    Profile
+                </a></li>
+                <li id="nav-admin" class="hidden"><a href="/admin/dashboard.html">Admin</a></li>
+                <li id="nav-logout" class="hidden"><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h1 class="mb-3">Shopping Cart</h1>
+        <div class="cart-grid" id="cart-container">
+            <!-- Injected by JS -->
+            <div class="text-center"><div class="spinner"></div></div>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/cart.js"></script>
+</body>
+</html>

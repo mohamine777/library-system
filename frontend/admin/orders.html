@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | Manage Orders</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <script>
+        // Inline Theme Lock preventing FOUC
+        (function() {
+            const theme = localStorage.getItem('theme') || 'dark';
+            if (theme === 'light') {
+                document.documentElement.classList.add('light-mode');
+            }
+        })();
+    </script>
+    <style>
+        .admin-layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 250px; background: var(--primary-color); color: var(--white); padding: 2rem 0; }
+        .sidebar a { display: block; padding: 1rem 2rem; color: var(--text-light); transition: var(--transition); }
+        .sidebar a:hover, .sidebar a.active { background: rgba(255,255,255,0.1); color: var(--accent-color); border-left: 4px solid var(--accent-color); }
+        .content { flex: 1; padding: 2rem; background: var(--bg-light); height: 100vh; overflow-y: auto;}
+        
+        table { width: 100%; border-collapse: collapse; background: var(--card-bg); border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); color: var(--text-color); border: 1px solid var(--border-color); }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { background: rgba(0,0,0,0.1); font-weight: 600; color: var(--text-color); }
+        tr:hover { background: rgba(255,255,255,0.02); }
+        
+        .status-badge { padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.8rem; font-weight: 500; text-transform: capitalize; display: inline-block; }
+        .status-Pending { background: #fef3c7; color: #d97706; }
+        .status-Processing { background: #dbeafe; color: #2563eb; }
+        .status-Shipped { background: #ffedd5; color: #ea580c; }
+        .status-Delivered { background: #dcfce7; color: #166534; }
+        .status-Cancelled { background: #fee2e2; color: #dc2626; }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div class="text-center mb-3">
+                <a href="/admin/dashboard.html" style="text-decoration: none; color: var(--accent-color); font-size: 1.5rem; font-weight: bold;">Library</a>
+            </div>
+            <nav>
+                <a href="/admin/dashboard.html">📊 Dashboard</a>
+                <a href="/admin/books.html">📚 Books</a>
+                <a href="/admin/users.html">👥 Users</a>
+                <a href="/admin/orders.html" class="active">📦 Orders</a>
+                <a href="#" onclick="logout()" style="margin-top: 2rem;">🚪 Logout</a>
+            </nav>
+        </aside>
+
+        <main class="content">
+            <div class="flex justify-between items-center mb-3">
+                <h1>Manage Orders</h1>
+                <div class="flex items-center gap-2">
+                    <label class="form-label mb-0" style="margin-bottom:0; font-size:0.9rem;">Filter Status:</label>
+                    <select id="order-status-filter" class="form-control" style="width: 150px; padding: 0.5rem;">
+                        <option value="">All Statuses</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Processing">Processing</option>
+                        <option value="Shipped">Shipped</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>User Name</th>
+                            <th>Books Purchased</th>
+                            <th>Total Price</th>
+                            <th>Date Placed</th>
+                            <th>Status Badge</th>
+                            <th>Change Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-orders-table">
+                        <!-- Filled dynamically -->
+                        <tr>
+                            <td colspan="7" class="text-center" style="padding: 3rem;">
+                                <div class="spinner"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/admin.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAdminAuth();
+            loadAdminOrders();
+
+            document.getElementById('order-status-filter').addEventListener('change', () => {
+                loadAdminOrders();
+            });
+        });
+
+        async function loadAdminOrders() {
+            const tableBody = document.getElementById('admin-orders-table');
+            const statusFilter = document.getElementById('order-status-filter').value;
+            
+            let url = '/admin/orders';
+            if (statusFilter) {
+                url += `?status=${statusFilter}`;
+            }
+
+            try {
+                const response = await api.get(url);
+                const orders = response.data;
+
+                if (orders.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="7" class="text-center">No orders found.</td></tr>';
+                    return;
+                }
+
+                tableBody.innerHTML = orders.map(order => {
+                    const booksList = order.items.map(item => `• ${item.title} (x${item.quantity})`).join('<br>');
+                    
+                    return `
+                        <tr>
+                            <td>#${order.id}</td>
+                            <td><strong>${order.user_name}</strong></td>
+                            <td style="font-size:0.85rem;line-height:1.4;">${booksList}</td>
+                            <td style="font-weight:bold;color:var(--accent-color);">$${parseFloat(order.total_price).toFixed(2)}</td>
+                            <td>${new Date(order.created_at).toLocaleDateString()}</td>
+                            <td><span class="status-badge status-${order.status}">${order.status}</span></td>
+                            <td>
+                                <select class="form-control" style="width:130px;padding:0.4rem;" onchange="updateStatus(${order.id}, this.value)">
+                                    <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                                    <option value="Processing" ${order.status === 'Processing' ? 'selected' : ''}>Processing</option>
+                                    <option value="Shipped" ${order.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
+                                    <option value="Delivered" ${order.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                                    <option value="Cancelled" ${order.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                                </select>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                showToast(error.message || 'Failed to fetch orders', 'error');
+                tableBody.innerHTML = `<tr><td colspan="7" class="text-center text-danger">Failed to load orders: ${error.message}</td></tr>`;
+            }
+        }
+
+        async function updateStatus(orderId, newStatus) {
+            try {
+                await api.put(`/admin/orders/${orderId}/status`, { status: newStatus });
+                showToast(`Order #${orderId} status updated to: ${newStatus}!`);
+                loadAdminOrders();
+            } catch (error) {
+                showToast(error.message || 'Failed to update order status', 'error');
+                loadAdminOrders();
+            }
+        }
+    </script>
+</body>
+</html>

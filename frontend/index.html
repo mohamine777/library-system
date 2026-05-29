@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library System | Home</title>
+    <meta name="description" content="Discover your next great read. Browse thousands of books across all categories.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .hero {
+            background: linear-gradient(135deg, #0A1628 0%, #112240 50%, #0A1628 100%);
+            color: var(--white);
+            text-align: center;
+            padding: 5rem 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 70%, rgba(201, 168, 76, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 30%, rgba(201, 168, 76, 0.05) 0%, transparent 50%);
+            animation: heroGlow 8s ease-in-out infinite alternate;
+        }
+        @keyframes heroGlow {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-5%, 5%); }
+        }
+        .hero h1 {
+            color: var(--accent-color);
+            font-size: 3.2rem;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            color: rgba(255,255,255,0.8);
+            position: relative;
+            z-index: 1;
+        }
+        .hero .btn {
+            position: relative;
+            z-index: 1;
+            font-size: 1.05rem;
+            padding: 0.85rem 2.5rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .section-header h2 { font-size: 1.5rem; }
+        .section-header a { color: var(--accent-color); font-weight: 500; font-size: 0.9rem; }
+
+        .book-card {
+            position: relative;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .book-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+        }
+        .book-card img { width: 100%; height: 250px; object-fit: cover; }
+        .book-card-body { padding: 1rem; }
+        .book-card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            color: var(--text-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .book-card-author { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.4rem; }
+        .book-card-rating { color: var(--accent-color); font-size: 0.85rem; margin-bottom: 0.5rem; }
+        .book-card-rating .count { color: var(--text-muted); font-size: 0.75rem; }
+        .book-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .book-card-price { font-weight: 700; color: var(--accent-color); font-size: 1.1rem; }
+        .book-card .btn-add {
+            padding: 0.35rem 0.8rem;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            background: var(--accent-color);
+            color: var(--primary-color);
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .book-card .btn-add:hover { background: #d8b85b; }
+
+        .recommendations-section { margin-top: 3rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">Library</div>
+        <nav>
+            <ul id="nav-list">
+                <li><a href="/" class="active">Home</a></li>
+                <li><a href="/books.html">Books</a></li>
+                <li><a href="/cart.html">Cart</a></li>
+                <li id="nav-login"><a href="/login.html">Login</a></li>
+                <li id="nav-profile" class="hidden"><a href="/profile.html" style="display:flex;align-items:center;gap:8px;">
+                    <img id="nav-avatar" src="" class="hidden" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-color);">
+                    Profile
+                </a></li>
+                <li id="nav-admin" class="hidden"><a href="/admin/dashboard.html">Admin</a></li>
+                <li id="nav-logout" class="hidden"><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Discover Your Next Great Read</h1>
+            <p>Explore thousands of books across all categories. Join our library community today and start reading!</p>
+            <a href="/books.html" class="btn btn-primary">Browse Collection →</a>
+        </section>
+
+        <section class="container">
+            <div class="section-header">
+                <h2>📚 Featured Books</h2>
+                <a href="/books.html">View All →</a>
+            </div>
+            <div id="featured-books" class="grid grid-cols-4">
+                <!-- Skeleton loaders -->
+                <div class="card skeleton" style="height:380px;"></div>
+                <div class="card skeleton" style="height:380px;"></div>
+                <div class="card skeleton" style="height:380px;"></div>
+                <div class="card skeleton" style="height:380px;"></div>
+            </div>
+        </section>
+
+        <!-- AI Recommendations (only shown when logged in) -->
+        <section class="container recommendations-section" id="recommendations-section" style="display:none;">
+            <div class="section-header">
+                <h2>🤖 Recommended for You</h2>
+            </div>
+            <div id="recommendations-grid" class="grid grid-cols-4">
+                <div class="card skeleton" style="height:380px;"></div>
+                <div class="card skeleton" style="height:380px;"></div>
+                <div class="card skeleton" style="height:380px;"></div>
+                <div class="card skeleton" style="height:380px;"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer style="background-color: var(--primary-color); color: var(--white); padding: 1.5rem 0; text-align: center; margin-top: 4rem; border-top: 4px solid var(--accent-color);">
+        <p>Thank you for choosing Library System. All rights reserved.</p>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            updateNavBasedOnAuth();
+            loadFeaturedBooks();
+            loadRecommendations();
+        });
+
+        function renderBookCard(book) {
+            const avgRating = Math.round(book.average_rating || 0);
+            const stars = '★'.repeat(avgRating) + '☆'.repeat(5 - avgRating);
+            return `
+                <div class="book-card">
+                    <a href="/book.html?id=${book.id}">
+                        <img src="${book.cover_image_url || 'https://via.placeholder.com/200x300?text=No+Cover'}" alt="${book.title}">
+                        <div class="book-card-body">
+                            <h3 class="book-card-title">${book.title}</h3>
+                            <p class="book-card-author">By ${book.author}</p>
+                            <div class="book-card-rating">
+                                <span>${stars}</span>
+                                <span class="count">(${book.reviews_count || 0})</span>
+                            </div>
+                            <div class="book-card-footer">
+                                <span class="book-card-price">$${parseFloat(book.price).toFixed(2)}</span>
+                                <button class="btn-add" onclick="event.preventDefault(); addToCart(${book.id})">Add</button>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            `;
+        }
+
+        async function loadFeaturedBooks() {
+            try {
+                const response = await api.get('/books?limit=8');
+                const booksContainer = document.getElementById('featured-books');
+                const books = response.data.books;
+
+                if (books.length === 0) {
+                    booksContainer.innerHTML = '<p class="text-center" style="grid-column:1/-1;color:var(--text-muted);">No books available right now.</p>';
+                    return;
+                }
+
+                booksContainer.innerHTML = books.map(book => renderBookCard(book)).join('');
+            } catch (error) {
+                showToast('Failed to load featured books', 'error');
+            }
+        }
+
+        async function loadRecommendations() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+
+            const section = document.getElementById('recommendations-section');
+            const grid = document.getElementById('recommendations-grid');
+
+            try {
+                const response = await api.get('/recommendations');
+                const books = response.data;
+
+                if (!books || books.length === 0) return;
+
+                section.style.display = 'block';
+                grid.innerHTML = books.map(book => renderBookCard(book)).join('');
+            } catch (error) {
+                // Silently fail — recommendations are optional
+                console.error('Failed to load recommendations:', error);
+            }
+        }
+
+        async function addToCart(bookId) {
+            if (!localStorage.getItem('token')) {
+                window.location.href = '/login.html';
+                return;
+            }
+            try {
+                await api.post('/cart', { book_id: bookId, quantity: 1 });
+                showToast('Added to cart! 🛒');
+            } catch (error) {
+                showToast(error.message, 'error');
+            }
+        }
+    </script>
+</body>
+</html>

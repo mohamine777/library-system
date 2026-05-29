@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <style>
+        .admin-layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 250px; background: var(--primary-color); color: var(--white); padding: 2rem 0; flex-shrink: 0; }
+        .sidebar a { display: block; padding: 1rem 2rem; color: var(--text-light); transition: var(--transition); }
+        .sidebar a:hover, .sidebar a.active { background: rgba(255,255,255,0.1); color: var(--accent-color); border-left: 4px solid var(--accent-color); }
+        .content { flex: 1; padding: 2rem; background: var(--bg-light); height: 100vh; overflow-y: auto; }
+
+        .summary-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+        .summary-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+        .summary-card:hover { transform: translateY(-3px); }
+        .summary-card h3 { color: var(--text-muted); font-size: 0.85rem; font-family: var(--font-body); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .summary-card .value { font-size: 2.5rem; font-weight: bold; color: var(--accent-color); }
+        .summary-card .icon { font-size: 2rem; margin-bottom: 0.5rem; }
+
+        .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+        .chart-card h2 { font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-color); font-family: var(--font-body); }
+        .chart-wrapper { position: relative; height: 280px; }
+
+        .dashboard-section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+        .dashboard-section h2 { font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-color); }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { font-weight: 600; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        tr:hover { background: rgba(201, 168, 76, 0.03); }
+
+        .status-badge { padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+        .status-Pending { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+        .status-Processing { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+        .status-Shipped { background: rgba(139, 92, 246, 0.15); color: #8b5cf6; }
+        .status-Delivered { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .status-Cancelled { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+
+        .loading-placeholder { text-align: center; padding: 2rem; color: var(--text-muted); }
+
+        @media (max-width: 1024px) {
+            .summary-cards { grid-template-columns: repeat(2, 1fr); }
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .summary-cards { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div class="text-center mb-3">
+                <a href="/admin/dashboard.html" style="text-decoration: none; color: var(--accent-color); font-size: 1.5rem; font-weight: bold;">Library</a>
+            </div>
+            <nav>
+                <a href="/admin/dashboard.html" class="active">📊 Dashboard</a>
+                <a href="/admin/books.html">📚 Books</a>
+                <a href="/admin/users.html">👥 Users</a>
+                <a href="/admin/orders.html">📦 Orders</a>
+                <a href="#" onclick="logout()" style="margin-top: 2rem;">🚪 Logout</a>
+            </nav>
+        </aside>
+
+        <main class="content">
+            <h1 class="mb-1">Dashboard</h1>
+            <p class="mb-3" style="color: var(--text-muted);">Welcome back, Admin. Here's your overview.</p>
+
+            <!-- Summary Cards -->
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <div class="icon">📚</div>
+                    <h3>Total Books</h3>
+                    <div class="value" id="stat-books"><div class="spinner" style="margin:0 auto;"></div></div>
+                </div>
+                <div class="summary-card">
+                    <div class="icon">👥</div>
+                    <h3>Total Users</h3>
+                    <div class="value" id="stat-users"><div class="spinner" style="margin:0 auto;"></div></div>
+                </div>
+                <div class="summary-card">
+                    <div class="icon">🛒</div>
+                    <h3>Total Orders</h3>
+                    <div class="value" id="stat-orders"><div class="spinner" style="margin:0 auto;"></div></div>
+                </div>
+                <div class="summary-card">
+                    <div class="icon">💰</div>
+                    <h3>Total Revenue</h3>
+                    <div class="value" id="stat-revenue"><div class="spinner" style="margin:0 auto;"></div></div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h2>📈 Monthly Sales Revenue</h2>
+                    <div class="chart-wrapper">
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h2>📊 Revenue by Category</h2>
+                    <div class="chart-wrapper">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Selling Books -->
+            <div class="dashboard-section">
+                <h2>🏆 Top Selling Books</h2>
+                <div id="top-books-container">
+                    <div class="loading-placeholder"><div class="spinner" style="margin:0 auto;"></div></div>
+                </div>
+            </div>
+
+            <!-- Recent Orders & Users side by side -->
+            <div class="charts-grid">
+                <div class="dashboard-section" style="margin-bottom:0;">
+                    <h2>📦 Recent Orders</h2>
+                    <div id="recent-orders-container">
+                        <div class="loading-placeholder"><div class="spinner" style="margin:0 auto;"></div></div>
+                    </div>
+                </div>
+                <div class="dashboard-section" style="margin-bottom:0;">
+                    <h2>🆕 Recent Users</h2>
+                    <div id="recent-users-container">
+                        <div class="loading-placeholder"><div class="spinner" style="margin:0 auto;"></div></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/admin.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            checkAdminAuth();
+            loadDashboardData();
+        });
+
+        async function loadDashboardData() {
+            // Load stats
+            try {
+                const statsRes = await api.get('/admin/stats');
+                const stats = statsRes.data;
+                document.getElementById('stat-books').textContent = stats.totalBooks;
+                document.getElementById('stat-users').textContent = stats.totalUsers;
+                document.getElementById('stat-orders').textContent = stats.totalOrders;
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+                ['stat-books', 'stat-users', 'stat-orders'].forEach(id =>
+                    document.getElementById(id).textContent = '—');
+            }
+
+            // Load analytics in parallel
+            Promise.all([
+                loadMonthlySales(),
+                loadCategoryRevenue(),
+                loadTopBooks(),
+                loadRecentOrders(),
+                loadRecentUsers()
+            ]);
+        }
+
+        // --- Monthly Sales Chart ---
+        async function loadMonthlySales() {
+            try {
+                const res = await api.get('/admin/analytics/monthly-sales');
+                const data = res.data;
+
+                // Calculate total revenue
+                const totalRevenue = data.reduce((sum, item) => sum + item.revenue, 0);
+                document.getElementById('stat-revenue').textContent = '$' + totalRevenue.toFixed(0);
+
+                const ctx = document.getElementById('salesChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.map(d => d.month),
+                        datasets: [{
+                            label: 'Revenue ($)',
+                            data: data.map(d => d.revenue),
+                            borderColor: '#C9A84C',
+                            backgroundColor: 'rgba(201, 168, 76, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#C9A84C',
+                            pointBorderColor: '#fff',
+                            pointRadius: 5,
+                            pointHoverRadius: 7
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: 'rgba(255,255,255,0.05)' },
+                                ticks: { color: '#8892B0', callback: v => '$' + v }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: '#8892B0' }
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Failed to load monthly sales:', error);
+                document.getElementById('stat-revenue').textContent = '—';
+            }
+        }
+
+        // --- Category Revenue Chart ---
+        async function loadCategoryRevenue() {
+            try {
+                const res = await api.get('/admin/analytics/revenue-by-category');
+                const data = res.data;
+
+                const colors = ['#C9A84C', '#3b82f6', '#10b981', '#8b5cf6', '#ef4444', '#f59e0b', '#ec4899', '#06b6d4'];
+
+                const ctx = document.getElementById('categoryChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.map(d => d.category),
+                        datasets: [{
+                            data: data.map(d => d.revenue),
+                            backgroundColor: colors.slice(0, data.length),
+                            borderWidth: 2,
+                            borderColor: '#0A1628'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { color: '#8892B0', padding: 15, font: { size: 11 } }
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Failed to load category revenue:', error);
+            }
+        }
+
+        // --- Top Books ---
+        async function loadTopBooks() {
+            try {
+                const res = await api.get('/admin/analytics/top-books');
+                const books = res.data;
+                const container = document.getElementById('top-books-container');
+
+                if (books.length === 0) {
+                    container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:1rem;">No sales data yet.</p>';
+                    return;
+                }
+
+                const maxSold = books[0].copies_sold;
+                container.innerHTML = `
+                    <div style="display:flex;flex-direction:column;gap:12px;">
+                        ${books.map((b, i) => `
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <span style="width:30px;text-align:center;font-weight:bold;color:${i === 0 ? '#C9A84C' : 'var(--text-muted)'};">#${i + 1}</span>
+                                <div style="flex:1;">
+                                    <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                                        <span style="font-size:0.9rem;">${b.title}</span>
+                                        <span style="font-size:0.85rem;color:var(--accent-color);font-weight:600;">${b.copies_sold} sold</span>
+                                    </div>
+                                    <div style="height:6px;background:var(--border-color);border-radius:3px;overflow:hidden;">
+                                        <div style="height:100%;width:${(b.copies_sold / maxSold) * 100}%;background:linear-gradient(90deg,#C9A84C,#d8b85b);border-radius:3px;transition:width 0.5s;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Failed to load top books:', error);
+            }
+        }
+
+        // --- Recent Orders ---
+        async function loadRecentOrders() {
+            try {
+                const ordersRes = await api.get('/admin/recent-orders');
+                const orders = ordersRes.data;
+                const container = document.getElementById('recent-orders-container');
+
+                if (orders.length === 0) {
+                    container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:1rem;">No orders yet.</p>';
+                } else {
+                    container.innerHTML = `
+                        <table>
+                            <thead>
+                                <tr><th>ID</th><th>User</th><th>Total</th><th>Status</th><th>Date</th></tr>
+                            </thead>
+                            <tbody>
+                                ${orders.map(o => `
+                                    <tr>
+                                        <td>#${o.id}</td>
+                                        <td>${o.user_name}</td>
+                                        <td>$${Number(o.total_price).toFixed(2)}</td>
+                                        <td><span class="status-badge status-${o.status}">${o.status}</span></td>
+                                        <td>${new Date(o.created_at).toLocaleDateString()}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                }
+            } catch (error) {
+                console.error('Failed to load recent orders:', error);
+                document.getElementById('recent-orders-container').innerHTML = '<p style="color:var(--danger);text-align:center;">Failed to load orders.</p>';
+            }
+        }
+
+        // --- Recent Users ---
+        async function loadRecentUsers() {
+            try {
+                const usersRes = await api.get('/admin/recent-users');
+                const users = usersRes.data;
+                const container = document.getElementById('recent-users-container');
+
+                if (users.length === 0) {
+                    container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:1rem;">No users yet.</p>';
+                } else {
+                    container.innerHTML = `
+                        <table>
+                            <thead>
+                                <tr><th>Name</th><th>Email</th><th>Joined</th></tr>
+                            </thead>
+                            <tbody>
+                                ${users.map(u => `
+                                    <tr>
+                                        <td>${u.full_name}</td>
+                                        <td>${u.email}</td>
+                                        <td>${new Date(u.created_at).toLocaleDateString()}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                }
+            } catch (error) {
+                console.error('Failed to load recent users:', error);
+                document.getElementById('recent-users-container').innerHTML = '<p style="color:var(--danger);text-align:center;">Failed to load users.</p>';
+            }
+        }
+    </script>
+</body>
+</html>

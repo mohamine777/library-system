@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library System | Book Detail</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .book-detail-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 3rem;
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            margin-top: 2rem;
+        }
+        .book-cover { position: relative; }
+        .book-cover img {
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+        .book-title { font-size: 2.2rem; margin-bottom: 0.5rem; }
+        .book-author { font-size: 1.1rem; color: var(--text-muted); margin-bottom: 1rem; }
+        .book-rating-summary {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+        }
+        .rating-big { font-size: 2.5rem; font-weight: 700; color: var(--accent-color); }
+        .rating-stars-big { color: var(--accent-color); font-size: 1.4rem; }
+        .rating-count { color: var(--text-muted); font-size: 0.9rem; }
+        .book-price {
+            font-size: 2rem;
+            color: var(--accent-color);
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        .book-meta {
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .book-meta span {
+            display: inline-block;
+            background: rgba(201, 168, 76, 0.1);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+        .book-description {
+            line-height: 1.8;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+        .action-buttons { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .action-buttons .btn { font-size: 1rem; padding: 0.75rem 2rem; }
+        .wishlist-btn { display: flex; align-items: center; gap: 6px; }
+
+        /* Reviews Section */
+        .reviews-section {
+            margin-top: 3rem;
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+        .reviews-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Review Form */
+        .review-form {
+            background: rgba(201, 168, 76, 0.05);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+        .review-form h3 { margin-bottom: 1rem; font-size: 1.1rem; }
+        .star-selector {
+            display: flex;
+            gap: 6px;
+            font-size: 2rem;
+            cursor: pointer;
+            margin-bottom: 1rem;
+        }
+        .star-selector span {
+            color: var(--text-muted);
+            transition: transform 0.15s, color 0.15s;
+            user-select: none;
+        }
+        .star-selector span:hover,
+        .star-selector span.active {
+            color: var(--accent-color);
+            transform: scale(1.2);
+        }
+        .review-form textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            background: var(--input-bg);
+            color: var(--text-color);
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            resize: vertical;
+            min-height: 80px;
+            margin-bottom: 1rem;
+        }
+        .review-form textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        /* Review Cards */
+        .review-card {
+            padding: 1.25rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .review-card:last-child { border-bottom: none; }
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 0.5rem;
+        }
+        .review-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--border-color);
+        }
+        .review-meta { display: flex; flex-direction: column; }
+        .review-author { font-weight: 600; font-size: 0.95rem; }
+        .review-date { font-size: 0.75rem; color: var(--text-muted); }
+        .review-stars { color: var(--accent-color); font-size: 0.9rem; margin-bottom: 0.4rem; }
+        .review-text { color: var(--text-muted); line-height: 1.6; font-size: 0.9rem; }
+        .no-reviews { text-align: center; padding: 2rem; color: var(--text-muted); }
+
+        @media (max-width: 768px) {
+            .book-detail-grid { grid-template-columns: 1fr; padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">Library</div>
+        <nav>
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/books.html" class="active">Books</a></li>
+                <li><a href="/cart.html">Cart</a></li>
+                <li id="nav-login"><a href="/login.html">Login</a></li>
+                <li id="nav-profile" class="hidden"><a href="/profile.html" style="display:flex;align-items:center;gap:8px;">
+                    <img id="nav-avatar" src="" class="hidden" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-color);">
+                    Profile
+                </a></li>
+                <li id="nav-admin" class="hidden"><a href="/admin/dashboard.html">Admin</a></li>
+                <li id="nav-logout" class="hidden"><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container" id="book-container">
+        <!-- Skeleton loading -->
+        <div class="book-detail-grid" style="opacity:0.5;">
+            <div class="skeleton skeleton-img" style="height:450px;border-radius:12px;"></div>
+            <div>
+                <div class="skeleton skeleton-text" style="width:60%;height:30px;margin-bottom:1rem;"></div>
+                <div class="skeleton skeleton-text" style="width:40%;height:18px;margin-bottom:1rem;"></div>
+                <div class="skeleton skeleton-text" style="width:30%;height:40px;margin-bottom:1rem;"></div>
+                <div class="skeleton skeleton-text" style="width:100%;height:100px;"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer style="background-color: var(--primary-color); color: var(--white); padding: 1.5rem 0; text-align: center; margin-top: 4rem; border-top: 4px solid var(--accent-color);">
+        <p>Thank you for choosing Library System. All rights reserved.</p>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script>
+        let selectedRating = 0;
+        let currentBookId = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            updateNavBasedOnAuth();
+            const urlParams = new URLSearchParams(window.location.search);
+            currentBookId = urlParams.get('id');
+
+            if (!currentBookId) {
+                window.location.href = '/books.html';
+                return;
+            }
+
+            try {
+                const response = await api.get(`/books/${currentBookId}`);
+                const book = response.data;
+                document.title = `Library System | ${book.title}`;
+                renderBookDetail(book);
+                loadReviews(currentBookId);
+            } catch (error) {
+                document.getElementById('book-container').innerHTML = `
+                    <div class="text-center" style="padding:4rem;">
+                        <h2>Book not found</h2>
+                        <p style="color:var(--text-muted);">The book you're looking for doesn't exist.</p>
+                        <a href="/books.html" class="btn btn-primary mt-2">Browse Books</a>
+                    </div>`;
+            }
+        });
+
+        function renderBookDetail(book) {
+            const avgRating = book.average_rating || 0;
+            const starsCount = Math.round(avgRating);
+            const stars = '★'.repeat(starsCount) + '☆'.repeat(5 - starsCount);
+            const isLoggedIn = !!localStorage.getItem('token');
+
+            document.getElementById('book-container').innerHTML = `
+                <div class="book-detail-grid">
+                    <div class="book-cover">
+                        <img src="${book.cover_image_url || 'https://via.placeholder.com/400x600?text=No+Cover'}" alt="${book.title}">
+                    </div>
+                    <div class="book-info">
+                        <h1 class="book-title">${book.title}</h1>
+                        <p class="book-author">By ${book.author}</p>
+
+                        <div class="book-rating-summary">
+                            <span class="rating-big">${avgRating.toFixed(1)}</span>
+                            <div>
+                                <div class="rating-stars-big">${stars}</div>
+                                <p class="rating-count">${book.reviews_count} review${book.reviews_count !== 1 ? 's' : ''}</p>
+                            </div>
+                        </div>
+
+                        <div class="book-meta">
+                            <span>📂 ${book.category || 'General'}</span>
+                            <span>📦 ${book.stock_quantity > 0 ? book.stock_quantity + ' in stock' : 'Out of stock'}</span>
+                        </div>
+
+                        <div class="book-price">$${parseFloat(book.price).toFixed(2)}</div>
+
+                        <p class="book-description">${book.description || 'No description available.'}</p>
+
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="addToCart(${book.id})" 
+                                ${book.stock_quantity === 0 ? 'disabled style="opacity:0.5;"' : ''}>
+                                ${book.stock_quantity > 0 ? '🛒 Add to Cart' : 'Out of Stock'}
+                            </button>
+                            ${isLoggedIn ? `
+                                <button class="btn btn-outline wishlist-btn" id="wishlist-toggle" onclick="toggleWishlist(${book.id})">
+                                    <span id="wishlist-icon">🤍</span> Wishlist
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reviews Section -->
+                <div class="reviews-section" id="reviews-section">
+                    <h2>📝 Reviews & Ratings</h2>
+                    ${isLoggedIn ? `
+                        <div class="review-form" id="review-form">
+                            <h3>Write a Review</h3>
+                            <div class="star-selector" id="star-selector">
+                                <span data-value="1" onclick="selectStar(1)">★</span>
+                                <span data-value="2" onclick="selectStar(2)">★</span>
+                                <span data-value="3" onclick="selectStar(3)">★</span>
+                                <span data-value="4" onclick="selectStar(4)">★</span>
+                                <span data-value="5" onclick="selectStar(5)">★</span>
+                            </div>
+                            <textarea id="review-comment" placeholder="Share your thoughts about this book..."></textarea>
+                            <button class="btn btn-primary" onclick="submitReview()">Submit Review</button>
+                        </div>
+                    ` : `
+                        <div style="background:rgba(201,168,76,0.05);padding:1rem;border-radius:8px;margin-bottom:1.5rem;text-align:center;">
+                            <a href="/login.html" style="color:var(--accent-color);font-weight:500;">Login to write a review</a>
+                        </div>
+                    `}
+                    <div id="reviews-list">
+                        <div class="text-center" style="padding:2rem;"><div class="spinner"></div></div>
+                    </div>
+                </div>
+            `;
+
+            // Check initial wishlist state
+            if (isLoggedIn) {
+                checkWishlistState(book.id);
+            }
+        }
+
+        // --- Star selector ---
+        function selectStar(value) {
+            selectedRating = value;
+            const stars = document.querySelectorAll('#star-selector span');
+            stars.forEach((s, i) => {
+                s.classList.toggle('active', i < value);
+            });
+        }
+
+        // Hover effect for star selector
+        document.addEventListener('mouseover', (e) => {
+            if (e.target.closest('#star-selector span')) {
+                const value = parseInt(e.target.dataset.value);
+                const stars = document.querySelectorAll('#star-selector span');
+                stars.forEach((s, i) => {
+                    s.style.color = i < value ? 'var(--accent-color)' : 'var(--text-muted)';
+                });
+            }
+        });
+        document.addEventListener('mouseout', (e) => {
+            if (e.target.closest('#star-selector span')) {
+                const stars = document.querySelectorAll('#star-selector span');
+                stars.forEach((s, i) => {
+                    s.style.color = i < selectedRating ? 'var(--accent-color)' : 'var(--text-muted)';
+                });
+            }
+        });
+
+        // --- Submit Review ---
+        async function submitReview() {
+            if (selectedRating === 0) {
+                showToast('Please select a rating', 'error');
+                return;
+            }
+
+            const comment = document.getElementById('review-comment').value;
+            try {
+                await api.post('/reviews', {
+                    book_id: parseInt(currentBookId),
+                    rating: selectedRating,
+                    comment
+                });
+                showToast('Review submitted! ⭐');
+                selectedRating = 0;
+                document.getElementById('review-comment').value = '';
+                const stars = document.querySelectorAll('#star-selector span');
+                stars.forEach(s => s.classList.remove('active'));
+                loadReviews(currentBookId);
+
+                // Refresh book data to update average rating
+                const response = await api.get(`/books/${currentBookId}`);
+                const book = response.data;
+                renderBookDetail(book);
+                loadReviews(currentBookId);
+            } catch (error) {
+                showToast(error.message, 'error');
+            }
+        }
+
+        // --- Load Reviews ---
+        async function loadReviews(bookId) {
+            try {
+                const response = await api.get(`/reviews/${bookId}`);
+                const reviews = response.data;
+                const container = document.getElementById('reviews-list');
+
+                if (reviews.length === 0) {
+                    container.innerHTML = `<div class="no-reviews"><p>No reviews yet. Be the first to review this book!</p></div>`;
+                    return;
+                }
+
+                container.innerHTML = reviews.map(r => {
+                    const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+                    const avatarUrl = r.profile_photo_url || 'https://via.placeholder.com/40?text=👤';
+                    const dateStr = new Date(r.created_at).toLocaleDateString('en-US', {
+                        year: 'numeric', month: 'short', day: 'numeric'
+                    });
+
+                    return `
+                        <div class="review-card">
+                            <div class="review-header">
+                                <img class="review-avatar" src="${avatarUrl}" alt="${r.full_name}">
+                                <div class="review-meta">
+                                    <span class="review-author">${r.full_name}</span>
+                                    <span class="review-date">${dateStr}</span>
+                                </div>
+                            </div>
+                            <div class="review-stars">${stars}</div>
+                            ${r.comment ? `<p class="review-text">${r.comment}</p>` : ''}
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Failed to load reviews:', error);
+            }
+        }
+
+        // --- Wishlist ---
+        async function checkWishlistState(bookId) {
+            try {
+                const res = await api.get('/wishlist');
+                const inWishlist = res.data.some(item => item.id === bookId);
+                const icon = document.getElementById('wishlist-icon');
+                const btn = document.getElementById('wishlist-toggle');
+                if (inWishlist && icon) {
+                    icon.textContent = '❤️';
+                    btn.classList.add('active');
+                }
+            } catch (e) { /* ignore */ }
+        }
+
+        async function toggleWishlist(bookId) {
+            const btn = document.getElementById('wishlist-toggle');
+            const icon = document.getElementById('wishlist-icon');
+            const isActive = btn.classList.contains('active');
+
+            try {
+                if (isActive) {
+                    await api.delete(`/wishlist/${bookId}`);
+                    icon.textContent = '🤍';
+                    btn.classList.remove('active');
+                    showToast('Removed from wishlist');
+                } else {
+                    await api.post('/wishlist', { bookId });
+                    icon.textContent = '❤️';
+                    btn.classList.add('active');
+                    showToast('Added to wishlist ❤️');
+                }
+            } catch (error) {
+                showToast(error.message, 'error');
+            }
+        }
+
+        // --- Cart ---
+        async function addToCart(bookId) {
+            if (!localStorage.getItem('token')) {
+                window.location.href = '/login.html';
+                return;
+            }
+            try {
+                await api.post('/cart', { book_id: bookId, quantity: 1 });
+                showToast('Added to cart! 🛒');
+            } catch (error) {
+                showToast(error.message, 'error');
+            }
+        }
+    </script>
+</body>
+</html>

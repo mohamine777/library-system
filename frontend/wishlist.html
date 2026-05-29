@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library System | Wishlist</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        // Inline Theme Lock preventing FOUC
+        (function() {
+            const theme = localStorage.getItem('theme') || 'dark';
+            if (theme === 'light') {
+                document.documentElement.classList.add('light-mode');
+            }
+        })();
+    </script>
+    <style>
+        .wishlist-grid {
+            margin-top: 2rem;
+        }
+        .book-card img { width: 100%; height: 250px; object-fit: cover; }
+        .book-card-body { padding: 1rem; }
+        .book-card-title { font-size: 1.1rem; margin-bottom: 0.5rem; }
+        .book-card-author { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .book-card-price { font-weight: bold; color: var(--accent-color); font-size: 1.2rem; }
+        .empty-state {
+            text-align: center;
+            padding: 4rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        .empty-icon {
+            font-size: 4rem;
+            color: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">Library</div>
+        <nav>
+            <ul>
+                <li><a href="/" data-i18n="nav.home">Home</a></li>
+                <li><a href="/books.html" data-i18n="nav.books">Books</a></li>
+                <li><a href="/cart.html" data-i18n="nav.cart">Cart</a></li>
+                <li id="nav-wishlist" class="hidden"><a href="/wishlist.html" class="active" style="display:flex;align-items:center;gap:4px;">
+                    <span data-i18n="nav.wishlist">Wishlist</span>
+                    <span id="wishlist-badge" style="background:var(--accent-color);color:var(--primary-color);font-size:0.75rem;font-weight:bold;padding:1px 6px;border-radius:50%;">0</span>
+                </a></li>
+                <li id="nav-login"><a href="/login.html" data-i18n="nav.login">Login</a></li>
+                <li id="nav-profile" class="hidden"><a href="/profile.html" style="display:flex;align-items:center;gap:8px;">
+                    <img id="nav-avatar" src="" class="hidden" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-color);">
+                    <span data-i18n="nav.profile">Profile</span>
+                </a></li>
+                <li id="nav-admin" class="hidden"><a href="/admin/dashboard.html" data-i18n="nav.admin">Admin</a></li>
+                <li id="nav-logout" class="hidden"><a href="#" onclick="logout()" data-i18n="nav.logout">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h1 class="mb-3" data-i18n="wishlist.title">Your Wishlist</h1>
+        
+        <div id="wishlist-container">
+            <!-- Wishlist grid or empty state dynamically injected -->
+            <div class="text-center" style="padding: 3rem;">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer style="background-color: var(--primary-color); color: var(--white); padding: 1.5rem 0; text-align: center; margin-top: 4rem; border-top: 4px solid var(--accent-color);">
+        <p data-i18n="footer.text">Thank you for choosing Library System. All rights reserved.</p>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/translations.js"></script>
+    <script src="js/i18n.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            updateNavBasedOnAuth();
+            loadWishlist();
+            
+            // Listen for language changes to re-render
+            window.addEventListener('languagechanged', () => {
+                loadWishlist();
+            });
+        });
+
+        async function loadWishlist() {
+            const container = document.getElementById('wishlist-container');
+            const token = localStorage.getItem('token');
+            
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            try {
+                const response = await api.get('/wishlist');
+                const books = response.data;
+                updateWishlistBadge(books.length);
+
+                if (books.length === 0) {
+                    renderEmptyState(container);
+                    return;
+                }
+
+                renderWishlistGrid(container, books);
+            } catch (error) {
+                showToast(error.message || 'Failed to load wishlist', 'error');
+                container.innerHTML = `<p class="text-center text-danger">Failed to load wishlist: ${error.message}</p>`;
+            }
+        }
+
+        function updateWishlistBadge(count) {
+            const badge = document.getElementById('wishlist-badge');
+            if (badge) {
+                badge.textContent = count;
+            }
+        }
+
+        function renderEmptyState(container) {
+            container.innerHTML = `
+                <div class="empty-state card">
+                    <div class="empty-icon">🤍</div>
+                    <h2 data-i18n="wishlist.empty">Your wishlist is empty.</h2>
+                    <a href="/books.html" class="btn btn-primary" data-i18n="wishlist.empty_action">Browse books →</a>
+                </div>
+            `;
+            applyLanguage(); // Reapply translations for injected content
+        }
+
+        function renderWishlistGrid(container, books) {
+            container.innerHTML = `
+                <div class="grid grid-cols-4 wishlist-grid">
+                    ${books.map(book => `
+                        <div class="card book-card" id="wishlist-book-${book.id}">
+                            <a href="/book.html?id=${book.id}">
+                                <img src="${book.cover_image_url || 'https://via.placeholder.com/200x300?text=No+Cover'}" alt="${book.title}">
+                                <div class="book-card-body">
+                                    <h3 class="book-card-title">${book.title}</h3>
+                                    <p class="book-card-author">By ${book.author}</p>
+                                    <div class="rating-stars mb-1">
+                                        ${'★'.repeat(Math.round(book.average_rating))}${'☆'.repeat(5 - Math.round(book.average_rating))}
+                                        <span style="font-size:0.75rem;color:var(--text-muted);vertical-align:middle;margin-left:4px;">(${book.reviews_count})</span>
+                                    </div>
+                                    <div class="book-card-price mb-2">$${parseFloat(book.price).toFixed(2)}</div>
+                                    <div style="display:flex;flex-direction:column;gap:8px;">
+                                        <button class="btn btn-primary" onclick="event.preventDefault(); addToCart(${book.id})" data-i18n="wishlist.add_to_cart">Add to Cart</button>
+                                        <button class="btn btn-outline" style="border-color:var(--danger);color:var(--danger);" onclick="event.preventDefault(); removeFromWishlist(${book.id})" data-i18n="wishlist.remove">Remove</button>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            applyLanguage(); // Reapply translations for injected content
+        }
+
+        async function addToCart(bookId) {
+            try {
+                await api.post('/cart', { book_id: bookId, quantity: 1 });
+                showToast('Added to cart! 🛒');
+            } catch (error) {
+                showToast(error.message, 'error');
+            }
+        }
+
+        async function removeFromWishlist(bookId) {
+            try {
+                await api.delete(`/wishlist/${bookId}`);
+                showToast('Removed from wishlist');
+                
+                // Fade out card smoothly
+                const card = document.getElementById(`wishlist-book-${bookId}`);
+                if (card) {
+                    card.style.opacity = '0';
+                    card.style.transform = 'scale(0.9)';
+                    setTimeout(() => {
+                        loadWishlist(); // Re-render to handle grid layouts and empty states
+                    }, 300);
+                }
+            } catch (error) {
+                showToast(error.message, 'error');
+            }
+        }
+    </script>
+</body>
+</html>

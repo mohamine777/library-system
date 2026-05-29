@@ -1,0 +1,117 @@
+/* RTL Override Stylesheet for Arabic dir="rtl" */
+body {
+    direction: rtl;
+    text-align: right;
+}
+
+/* Header & Navigation Mirroring */
+header {
+    flex-direction: row-reverse;
+}
+
+nav ul {
+    flex-direction: row-reverse;
+}
+
+.logo {
+    margin-left: 2rem;
+    margin-right: 0;
+}
+
+/* Floating toasts alignment */
+#toast-container {
+    right: auto !important;
+    left: 20px !important;
+}
+
+.toast {
+    transform: translateY(20px);
+    animation: slideInRTL 0.3s forwards;
+}
+
+@keyframes slideInRTL {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Grid & Text Alignment */
+.text-center {
+    text-align: center;
+}
+
+.text-left {
+    text-align: right;
+}
+
+.text-right {
+    text-align: left;
+}
+
+/* Flex utilities override */
+.justify-between {
+    justify-content: space-between;
+}
+
+/* Heart wishlist icon mirror position */
+.wishlist-heart-btn {
+    right: auto !important;
+    left: 10px !important;
+}
+
+/* Star selection direction mirror */
+.star-selector {
+    direction: ltr; /* keep star selector visual click from left-to-right */
+}
+
+/* Profile Photo Preview Circle */
+.profile-preview-wrapper {
+    margin-right: 0 !important;
+    margin-left: 20px !important;
+}
+
+/* Admin layout mirroring */
+.admin-container {
+    flex-direction: row-reverse !important;
+}
+
+.sidebar {
+    border-right: none !important;
+    border-left: 1px solid rgba(255,255,255,0.1) !important;
+}
+
+.sidebar a {
+    text-align: right !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+}
+
+.main-content {
+    margin-left: 0 !important;
+    margin-right: 250px !important;
+}
+
+@media (max-width: 900px) {
+    .main-content {
+        margin-right: 70px !important;
+    }
+}
+
+/* Language selection dropdown aligning */
+.lang-dropdown {
+    right: auto !important;
+    left: 0 !important;
+}
+
+.lang-dropdown button {
+    text-align: right !important;
+}
+
+/* Notifications Bell Dropdown */
+.notifications-dropdown {
+    right: auto !important;
+    left: 0 !important;
+}
+
+/* Horizontal order progress steps mirroring */
+.progress-bar-container {
+    direction: ltr !important; /* Keep progress timeline left to right visually */
+}

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library System | Browse Books</title>
+    <meta name="description" content="Browse our extensive collection of books. Filter by category, author, price range, and more.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .books-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        /* --- Filter Sidebar --- */
+        .filter-sidebar {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            position: sticky;
+            top: 80px;
+        }
+        .filter-sidebar h3 {
+            font-size: 1.1rem;
+            color: var(--accent-color);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .filter-group {
+            margin-bottom: 1.25rem;
+        }
+        .filter-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+        .filter-group input[type="text"],
+        .filter-group select {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            background: var(--input-bg);
+            color: var(--text-color);
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.15);
+        }
+
+        /* Dual Price Slider */
+        .price-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--accent-color);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .dual-slider {
+            position: relative;
+            height: 30px;
+        }
+        .dual-slider input[type="range"] {
+            position: absolute;
+            width: 100%;
+            height: 4px;
+            background: none;
+            pointer-events: none;
+            -webkit-appearance: none;
+            top: 50%;
+            transform: translateY(-50%);
+            margin: 0;
+        }
+        .dual-slider input[type="range"]::-webkit-slider-thumb {
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            pointer-events: auto;
+            -webkit-appearance: none;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 3;
+        }
+        .dual-slider .track {
+            position: absolute;
+            width: 100%;
+            height: 4px;
+            background: var(--border-color);
+            border-radius: 2px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .dual-slider .track-fill {
+            position: absolute;
+            height: 4px;
+            background: var(--accent-color);
+            border-radius: 2px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .filter-divider {
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 1rem 0;
+        }
+        .clear-filters-btn {
+            width: 100%;
+            padding: 0.6rem;
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            font-family: var(--font-body);
+        }
+        .clear-filters-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* --- Results Area --- */
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .results-count {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        .results-count strong {
+            color: var(--accent-color);
+        }
+
+        /* --- Book Cards --- */
+        .book-card {
+            position: relative;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .book-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+        }
+        .book-card img {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .book-card:hover img {
+            transform: scale(1.03);
+        }
+        .book-card-body {
+            padding: 1rem;
+        }
+        .book-card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            color: var(--text-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .book-card-author {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 0.4rem;
+        }
+        .book-card-rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 0.5rem;
+        }
+        .book-card-rating .stars {
+            color: var(--accent-color);
+            font-size: 0.9rem;
+        }
+        .book-card-rating .count {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        .book-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .book-card-price {
+            font-weight: 700;
+            color: var(--accent-color);
+            font-size: 1.15rem;
+        }
+        .book-card .btn-add {
+            padding: 0.4rem 0.9rem;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            background: var(--accent-color);
+            color: var(--primary-color);
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .book-card .btn-add:hover {
+            background: #d8b85b;
+            transform: scale(1.05);
+        }
+
+        /* Wishlist heart overlay */
+        .heart-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(10, 22, 40, 0.7);
+            backdrop-filter: blur(4px);
+            border: none;
+            border-radius: 50%;
+            width: 34px;
+            height: 34px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 10;
+            font-size: 1.1rem;
+            transition: transform 0.2s, background 0.2s;
+        }
+        .heart-btn:hover { transform: scale(1.15); background: rgba(10, 22, 40, 0.9); }
+        .heart-btn.active { color: #ef4444; }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.4rem;
+            margin-top: 2.5rem;
+        }
+        .page-btn {
+            padding: 0.5rem 0.9rem;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-color);
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .page-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
+        .page-btn.active {
+            background: var(--accent-color);
+            color: var(--primary-color);
+            border-color: var(--accent-color);
+            font-weight: 600;
+        }
+        .page-btn.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        /* No results */
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem 1rem;
+        }
+        .no-results .icon { font-size: 3rem; margin-bottom: 1rem; }
+
+        /* Mobile filter toggle */
+        .mobile-filter-toggle {
+            display: none;
+            width: 100%;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .books-layout {
+                grid-template-columns: 1fr;
+            }
+            .filter-sidebar {
+                position: static;
+                display: none;
+            }
+            .filter-sidebar.open {
+                display: block;
+            }
+            .mobile-filter-toggle {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">Library</div>
+        <nav>
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/books.html" class="active">Books</a></li>
+                <li><a href="/cart.html">Cart</a></li>
+                <li id="nav-login"><a href="/login.html">Login</a></li>
+                <li id="nav-profile" class="hidden"><a href="/profile.html" style="display:flex;align-items:center;gap:8px;">
+                    <img id="nav-avatar" src="" class="hidden" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-color);">
+                    Profile
+                </a></li>
+                <li id="nav-admin" class="hidden"><a href="/admin/dashboard.html">Admin</a></li>
+                <li id="nav-logout" class="hidden"><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h1 class="mb-3">Our Collection</h1>
+
+        <button class="mobile-filter-toggle" id="mobile-filter-btn" onclick="document.getElementById('filter-sidebar').classList.toggle('open'); this.textContent = this.textContent.includes('Show') ? '✕ Hide Filters' : '☰ Show Filters'">
+            ☰ Show Filters
+        </button>
+
+        <div class="books-layout">
+            <!-- Filter Sidebar -->
+            <aside class="filter-sidebar" id="filter-sidebar">
+                <h3>🔍 Filters</h3>
+
+                <div class="filter-group">
+                    <label>Search</label>
+                    <input type="text" id="search-input" placeholder="Title or author...">
+                </div>
+
+                <div class="filter-group">
+                    <label>Category</label>
+                    <select id="category-select">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Author</label>
+                    <select id="author-select">
+                        <option value="">All Authors</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Price Range</label>
+                    <div class="price-display">
+                        <span id="price-min-label">$0</span>
+                        <span id="price-max-label">$500</span>
+                    </div>
+                    <div class="dual-slider">
+                        <div class="track"></div>
+                        <div class="track-fill" id="track-fill"></div>
+                        <input type="range" id="price-min" min="0" max="500" value="0" step="1">
+                        <input type="range" id="price-max" min="0" max="500" value="500" step="1">
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label>Sort By</label>
+                    <select id="sort-select">
+                        <option value="">Default (Newest)</option>
+                        <option value="Newest">Newest</option>
+                        <option value="Price Low→High">Price: Low to High</option>
+                        <option value="Price High→Low">Price: High to Low</option>
+                        <option value="Most Popular">Most Popular</option>
+                    </select>
+                </div>
+
+                <hr class="filter-divider">
+                <button class="clear-filters-btn" id="clear-filters-btn">✕ Clear All Filters</button>
+            </aside>
+
+            <!-- Results Area -->
+            <section>
+                <div class="results-header">
+                    <p class="results-count" id="results-count">Loading books...</p>
+                </div>
+
+                <div id="books-grid" class="grid grid-cols-3">
+                    <!-- Skeleton loader -->
+                    <div class="card skeleton" style="height:380px;"></div>
+                    <div class="card skeleton" style="height:380px;"></div>
+                    <div class="card skeleton" style="height:380px;"></div>
+                    <div class="card skeleton" style="height:380px;"></div>
+                    <div class="card skeleton" style="height:380px;"></div>
+                    <div class="card skeleton" style="height:380px;"></div>
+                </div>
+
+                <div id="pagination" class="pagination"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer style="background-color: var(--primary-color); color: var(--white); padding: 1.5rem 0; text-align: center; margin-top: 4rem; border-top: 4px solid var(--accent-color);">
+        <p>Thank you for choosing Library System. All rights reserved.</p>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/books.js"></script>
+</body>
+</html>
