@@ -1,14 +1,27 @@
 # Library Management System
 
-A complete full-stack Library Management System web application built with Node.js, Express, PostgreSQL, and Vanilla JavaScript.
+**A full-stack catalog, customer and administration portal.**
 
-## Features
-- **User Authentication**: Secure JWT-based login and signup.
-- **Admin Panel**: Manage books (CRUD operations) and users.
-- **Book Catalog**: Browse, search, and filter available books with pagination.
-- **Shopping Cart**: Add books, update quantities, and checkout.
-- **User Profile**: View order history.
-- **Responsive UI**: Fully responsive design with modern aesthetics.
+![JavaScript](https://img.shields.io/badge/JavaScript-B59B00?style=flat-square&logo=javascript&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white) ![Express](https://img.shields.io/badge/Express-111827?style=flat-square&logo=express&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+
+A book-management web application built with Node.js, Express, PostgreSQL and vanilla JavaScript. It demonstrates a relational database-backed workflow from catalog discovery to checkout and administrator operations.
+
+## Engineering highlights
+
+- Separate customer and administrator workflows with JWT-based authentication.
+- Book search, filtering and pagination; favorites, reviews and recommendations.
+- Cart, orders, account profiles and order history.
+- Admin APIs for books, users and administrative operations.
+- Express REST routes, static frontend and PostgreSQL persistence.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["HTML / CSS / JavaScript"] --> API["Express routes"]
+    API --> AUTH["JWT / role middleware"]
+    AUTH --> DB["PostgreSQL"]
+```
 
 ## Technology Stack
 - **Frontend**: HTML5, CSS3, Vanilla JS (ES6+)
@@ -19,7 +32,7 @@ A complete full-stack Library Management System web application built with Node.
 ## Setup Instructions
 
 ### Prerequisites
-- Node.js (v14 or higher)
+- A supported Node.js LTS release (Node 22 recommended)
 - PostgreSQL
 
 ### Database Setup
@@ -29,10 +42,14 @@ A complete full-stack Library Management System web application built with Node.
    ```bash
    psql -U postgres -d library_db -f backend/db/schema.sql
    ```
-   *Note: This script automatically creates an admin account with email `admin@library.com` and password `admin123`.*
+   The schema seeds a local demo administrator. Set a unique password before using this application outside local development.
 
 ### Installation
-1. Clone the repository or navigate to the project folder.
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/mohamine777/library-system.git
+   cd library-system
+   ```
 2. Install dependencies:
    ```bash
    npm install
@@ -53,11 +70,17 @@ A complete full-stack Library Management System web application built with Node.
 ### Running the Application
 1. Start the server:
    ```bash
-   node backend/server.js
+   npm start
    ```
 2. The backend will run on `http://localhost:5000` and will also serve the static frontend files.
 3. Open a web browser and go to `http://localhost:5000`.
 
-## Seed Admin Credentials
-- **Email**: admin@library.com
-- **Password**: admin123
+## Scope and maintenance
+
+- [Backend source](backend/) • [Frontend source](frontend/) • [SQL schema](backend/db/schema.sql)
+- Demo credentials are for local testing only. Change seeded passwords and set a unique JWT secret before any deployment.
+- `npm test` is currently a placeholder rather than a working automated test suite; adding meaningful integration tests is a next step.
+
+---
+
+Explore more projects on [@mohamine777](https://github.com/mohamine777).
